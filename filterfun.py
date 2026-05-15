@@ -1,75 +1,90 @@
 import cv2
 
-def apply_filter(img, mode):
+def apply_filter(image, mode):
 
-    result = img.copy()
+    filtered = image.copy()
 
     if mode == "red":
-        result[:, :, 0] = 0
-        result[:, :, 1] = 0
+
+        filtered[:, :, 0] = 0
+        filtered[:, :, 1] = 0
 
     elif mode == "blue":
-        result[:, :, 1] = 0
-        result[:, :, 2] = 0
+
+        filtered[:, :, 1] = 0
+        filtered[:, :, 2] = 0
 
     elif mode == "green":
-        result[:, :, 0] = 0
-        result[:, :, 2] = 0
 
-    elif mode == "more_red":
-        result[:, :, 2] = cv2.add(result[:, :, 2], 60)
+        filtered[:, :, 0] = 0
+        filtered[:, :, 2] = 0
 
-    elif mode == "less_blue":
-        result[:, :, 0] = cv2.subtract(result[:, :, 0], 60)
+    elif mode == "increase_red":
 
-    return result
+        filtered[:, :, 2] = cv2.add(
+            filtered[:, :, 2],
+            60
+        )
 
-img = cv2.imread("example.jpg")
+    elif mode == "decrease_blue":
 
-if img is None:
+        filtered[:, :, 0] = cv2.subtract(
+            filtered[:, :, 0],
+            60
+        )
 
-    print("Image not found. Check the file name or path.")
+    return filtered
+
+photo = cv2.imread("example.jpg")
+
+if photo is None:
+
+    print("Error: Image file not found.")
 
 else:
 
-    current_mode = "normal"
+    current_filter = "original"
 
-    print("Press Keys:")
+    print("Keyboard Controls:")
     print("r -> Red Filter")
     print("b -> Blue Filter")
     print("g -> Green Filter")
     print("i -> Increase Red")
     print("d -> Decrease Blue")
-    print("q -> Quit")
+    print("q -> Quit Program")
 
     while True:
 
-        edited = apply_filter(img, current_mode)
+        output = apply_filter(photo, current_filter)
 
-        cv2.imshow("Image Filters", edited)
+        cv2.imshow("Photo Filter Application", output)
 
-        key = cv2.waitKey(0)
+        pressed_key = cv2.waitKey(1) & 0xFF
 
-        if key == ord("r"):
-            current_mode = "red"
+        if pressed_key == ord("r"):
 
-        elif key == ord("b"):
-            current_mode = "blue"
+            current_filter = "red"
 
-        elif key == ord("g"):
-            current_mode = "green"
+        elif pressed_key == ord("b"):
 
-        elif key == ord("i"):
-            current_mode = "more_red"
+            current_filter = "blue"
 
-        elif key == ord("d"):
-            current_mode = "less_blue"
+        elif pressed_key == ord("g"):
 
-        elif key == ord("q"):
-            print("Program Ended")
+            current_filter = "green"
+
+        elif pressed_key == ord("i"):
+
+            current_filter = "increase_red"
+
+        elif pressed_key == ord("d"):
+
+            current_filter = "decrease_blue"
+
+        elif pressed_key == ord("q"):
+
+            print("Program Closed Successfully.")
+
             break
-
-        else:
-            print("Invalid key entered.")
-
+            
     cv2.destroyAllWindows()
